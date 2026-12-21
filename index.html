@@ -15,12 +15,12 @@ label{font-size:13px;font-weight:700}.row{display:grid;grid-template-columns:rep
 .btn{border:0;background:#0a6b5e;color:#fff;padding:11px 16px;border-radius:10px;font-weight:800;cursor:pointer}.btn.orange{background:#e85d2a}.btn.light{background:#e7e2d4;color:#12332e}.btn.red{background:#c0392b}
 table{width:100%;border-collapse:collapse}th,td{padding:9px;border-bottom:1px solid #eee;text-align:left;font-size:14px}
 .pill{border:1px solid #bbb;background:#fff;border-radius:999px;padding:7px 12px;cursor:pointer;font-weight:800}.pill.P{background:#1e9e62;color:#fff}.pill.A{background:#d43a2f;color:#fff}.pill.L{background:#e8a13a;color:#fff}
-.hide{display:none}.msg{white-space:pre-wrap;background:#f7f7f2;padding:12px;border-radius:12px;font-size:14px}
+.hide{display:none}.regWrap{overflow:auto;max-height:75vh;border:1px solid #ddd;border-radius:12px}.regWrap table{border-collapse:separate;border-spacing:0;min-width:1100px}.regWrap th,.regWrap td{border-bottom:1px solid #eee;border-right:1px solid #f0f0f0;text-align:center;padding:6px 3px;font-size:12px}.regWrap th{position:sticky;top:0;background:#063f38;color:#fff;z-index:2}.regWrap td:first-child,.regWrap th:first-child{position:sticky;left:0;background:#fff;text-align:left;min-width:130px;z-index:1}.regWrap th:first-child{background:#063f38;z-index:3}.cell{width:28px;height:28px;border:1px solid #ccc;border-radius:7px;background:#fff;font-weight:800;cursor:pointer}.cell.P{background:#1e9e62;color:#fff}.cell.A{background:#d43a2f;color:#fff}.cell.L{background:#e8a13a;color:#fff}.sun{background:#fff3e0!important}@media print{nav,header,.noprint{display:none}main{max-width:none}.regWrap{overflow:visible;max-height:none}}.msg{white-space:pre-wrap;background:#f7f7f2;padding:12px;border-radius:12px;font-size:14px}
 @media(max-width:600px){th,td{padding:7px 4px;font-size:13px}header h1{font-size:20px}}
 </style></head><body>
 <header><h1>🎓 Shami Academy Manager</h1><p>Students • Daily Attendance • Tests & Marks • Weekly WhatsApp Report</p></header>
 <nav>
-<button data-t="dash" class="on">Dashboard</button><button data-t="students">Students</button><button data-t="att">Attendance</button>
+<button data-t="dash" class="on">Dashboard</button><button data-t="students">Students</button><button data-t="att">Attendance</button><button data-t="register">Monthly Register</button>
 <button data-t="tests">Tests</button><button data-t="report">Weekly Report</button><button data-t="backup">Backup</button>
 </nav>
 <main>
@@ -40,8 +40,15 @@ table{width:100%;border-collapse:collapse}th,td{padding:9px;border-bottom:1px so
 <button class="btn light" onclick="markAll('P')">Mark All Present</button>
 <div id="aList"></div><br><button class="btn orange" onclick="saveAtt()">Save Attendance</button> <span id="aMsg"></span></div></section>
 
+<section id="register" class="hide"><div class="card"><h2>📅 Monthly Attendance Register (31 Days)</h2>
+<p>Month select karein — register khud ban jayega. Har khane par tap karein: <b>P</b> Present → <b>A</b> Absent → <b>L</b> Leave → khali. Har tabdeeli khud save ho jati hai, alag se kuch add nahi karna.</p>
+<div class="row noprint"><div><label>Month</label><input type="month" id="regMonth" onchange="renderRegister()"></div>
+<div><label>Class / Group (blank = all)</label><input id="regClass" placeholder="Class 9" oninput="renderRegister()"></div></div>
+<button class="btn light noprint" onclick="window.print()">🖨 Print Register</button> <span id="regMsg"></span>
+<div class="regWrap" id="regBox" style="margin-top:12px"></div></div></section>
+
 <section id="tests" class="hide"><div class="card"><h2>New Test</h2>
-<div class="row"><div><label>Subject</label><input id="tSubject" placeholder="Biology"></div><div><label>Class / Group (blank = all)</label><input id="tClass"></div>
+<div class="row"><div><label>Subject (all subjects)</label><select id="tSubject"></select></div><div><label>New Subject (optional)</label><input id="tSubjectNew" placeholder="Write new subject"></div><div><label>Class / Group (blank = all)</label><input id="tClass"></div>
 <div><label>Date</label><input type="date" id="tDate"></div><div><label>Total Marks</label><input type="number" id="tTotal" value="50"></div></div>
 <div id="tList"></div><br><button class="btn orange" onclick="saveTest()">Save Test Marks</button> <span id="tMsg"></span></div>
 <div class="card"><h2>Saved Tests</h2><div id="testList"></div></div></section>
@@ -61,11 +68,13 @@ table{width:100%;border-collapse:collapse}th,td{padding:9px;border-bottom:1px so
 <script>
 const KEY='shamiAcademyDB_v1';
 let db=JSON.parse(localStorage.getItem(KEY)||'{"students":[],"attendance":{},"tests":[]}');
+const ALL_SUBJECTS=['English','Urdu','Mathematics','Biology','Chemistry','Physics','Islamiyat','Tarjuma-tul-Quran','Pakistan Studies','Computer Science','General Science','Civics','Home Economics','Ikhlaqiyat','Economics','Education','Health & Physical Education','ICT'];
+if(!db.subjects)db.subjects=[...ALL_SUBJECTS];
 const $=id=>document.getElementById(id), today=()=>new Date().toISOString().slice(0,10);
 function save(){localStorage.setItem(KEY,JSON.stringify(db));renderAll()}
 function esc(s){return String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('nav button').forEach(x=>x.classList.remove('on'));b.classList.add('on');
-['dash','students','att','tests','report','backup'].forEach(t=>$(t).classList.toggle('hide',t!==b.dataset.t));renderAll()});
+['dash','students','att','register','tests','report','backup'].forEach(t=>$(t).classList.toggle('hide',t!==b.dataset.t));renderAll()});
 function addStudent(){let n=$('sName').value.trim();if(!n)return alert('Enter student name');
 db.students.push({id:Date.now(),name:n,cls:$('sClass').value.trim(),roll:$('sRoll').value.trim(),phone:$('sPhone').value.trim()});
 $('sName').value=$('sRoll').value=$('sPhone').value='';save()}
@@ -84,9 +93,9 @@ function saveAtt(){db.attendance[$('aDate').value]={...attDraft};save();$('aMsg'
 function renderTestForm(){let cls=$('tClass').value.trim().toLowerCase(),list=db.students.filter(s=>!cls||s.cls.toLowerCase()==cls);
 $('tList').innerHTML=list.length?'<table><tr><th>Student</th><th>Obtained Marks</th></tr>'+list.map(s=>`<tr><td><b>${esc(s.name)}</b> (${esc(s.cls)})</td><td><input type="number" min="0" id="m_${s.id}" placeholder="Obtained"></td></tr>`).join('')+'</table>':'Add students first.'}
 $('tClass').oninput=renderTestForm;
-function saveTest(){let sub=$('tSubject').value.trim(),tot=+$('tTotal').value;if(!sub||!tot)return alert('Enter subject and total marks');
+function saveTest(){let sub=($('tSubjectNew').value.trim()||$('tSubject').value).trim(),tot=+$('tTotal').value;if(!sub||!tot)return alert('Enter subject and total marks');
 let marks={};db.students.forEach(s=>{let el=$('m_'+s.id);if(el&&el.value!=='')marks[s.id]=+el.value});
-db.tests.push({id:Date.now(),subject:sub,cls:$('tClass').value.trim(),date:$('tDate').value||today(),total:tot,marks});save();$('tMsg').textContent='✅ Saved'}
+if(sub&&!db.subjects.includes(sub))db.subjects.push(sub);db.tests.push({id:Date.now(),subject:sub,cls:$('tClass').value.trim(),date:$('tDate').value||today(),total:tot,marks});save();$('tMsg').textContent='✅ Saved'}
 function renderTests(){$('testList').innerHTML=db.tests.length?db.tests.slice().reverse().map(t=>`<p><b>${esc(t.subject)}</b> • ${esc(t.date)} • Total ${t.total} • ${Object.keys(t.marks).length} students <button class="btn red" onclick="db.tests=db.tests.filter(x=>x.id!=${t.id});save()">Delete</button></p>`).join(''):'No tests yet.'}
 function weekDates(start){let d=new Date(start),out=[];for(let i=0;i<7;i++){let x=new Date(d);x.setDate(d.getDate()+i);out.push(x.toISOString().slice(0,10))}return out}
 function reportText(s,start){let days=weekDates(start),p=0,a=0,l=0;
@@ -106,14 +115,30 @@ return `<div class="card"><h3>${esc(s.name)} (${esc(s.cls)})</h3><div class="msg
 function renderDash(){let d=today(),att=db.attendance[d]||{},p=Object.values(att).filter(x=>x=='P').length,a=Object.values(att).filter(x=>x=='A').length;
 $('stats').innerHTML=[['Students',db.students.length],['Present Today',p],['Absent Today',a],['Total Tests',db.tests.length]].map(x=>`<div class="card"><div class="stat">${x[1]}</div>${x[0]}</div>`).join('');
 $('todayBox').innerHTML=db.students.length?db.students.map(s=>`<p><b>${esc(s.name)}</b> — ${att[s.id]=='P'?'✅ Present':att[s.id]=='A'?'❌ Absent':att[s.id]=='L'?'🟠 Leave':'Not marked'}</p>`).join(''):'Add students to start.'}
-function renderAll(){renderDash();renderStudents();renderTests();renderTestForm();if(!$('att').classList.contains('hide'))renderAtt();if(!$('report').classList.contains('hide'))renderReport()}
+function renderSubjects(){let cur=$('tSubject').value;$('tSubject').innerHTML=db.subjects.map(x=>`<option ${x==cur?'selected':''}>${esc(x)}</option>`).join('')}
+function renderRegister(){let mv=$('regMonth').value||today().slice(0,7),[y,m]=mv.split('-').map(Number),days=new Date(y,m,0).getDate();
+let cls=($('regClass').value||'').trim().toLowerCase(),list=db.students.filter(s=>!cls||s.cls.toLowerCase()==cls);
+if(!list.length){$('regBox').innerHTML='<p style="padding:12px">Add students first.</p>';return}
+let head='<tr><th>Student</th>'+Array.from({length:days},(_,i)=>{let d=new Date(y,m-1,i+1);return `<th class="${d.getDay()==0?'sun':''}">${i+1}<br>${'SMTWTFS'[d.getDay()]}</th>`}).join('')+'<th>P</th><th>A</th><th>L</th><th>%</th></tr>';
+let rows=list.map(s=>{let p=0,a=0,l=0,cells='';
+for(let i=1;i<=days;i++){let key=`${y}-${String(m).padStart(2,'0')}-${String(i).padStart(2,'0')}`,v=(db.attendance[key]||{})[s.id]||'';
+if(v=='P')p++;if(v=='A')a++;if(v=='L')l++;
+cells+=`<td class="${new Date(y,m-1,i).getDay()==0?'sun':''}"><button class="cell ${v}" onclick="cycleCell('${key}',${s.id})">${v||'·'}</button></td>`}
+let marked=p+a+l,pct=marked?Math.round(p/marked*100):0;
+return `<tr><td><b>${esc(s.name)}</b><br><small>${esc(s.cls)} ${esc(s.roll?'• Roll '+s.roll:'')}</small></td>${cells}<td><b>${p}</b></td><td>${a}</td><td>${l}</td><td><b>${pct}%</b></td></tr>`}).join('');
+$('regBox').innerHTML='<table>'+head+rows+'</table>'}
+function cycleCell(key,id){db.attendance[key]=db.attendance[key]||{};let cur=db.attendance[key][id]||'';
+let next=cur==''?'P':cur=='P'?'A':cur=='A'?'L':'';
+if(next)db.attendance[key][id]=next;else delete db.attendance[key][id];
+localStorage.setItem(KEY,JSON.stringify(db));renderRegister();renderDash();$('regMsg').textContent='✅ Auto-saved'}
+function renderAll(){renderSubjects();renderDash();renderStudents();renderTests();renderTestForm();if(!$('att').classList.contains('hide'))renderAtt();if(!$('report').classList.contains('hide'))renderReport();if(!$('register').classList.contains('hide'))renderRegister()}
 function sample(){if(db.students.length)return alert('Students already added');
 db.students=[{id:1,name:'Ali Ahmad',cls:'Class 9',roll:'1',phone:'03000000001'},{id:2,name:'Fatima Noor',cls:'Class 9',roll:'2',phone:'03000000002'},{id:3,name:'Usman Tariq',cls:'Class 10',roll:'3',phone:'03000000003'}];save()}
 function download(name,text,type){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;a.click()}
 function exportData(){download('shami-academy-backup.json',JSON.stringify(db,null,2),'application/json')}
 function exportCSV(){download('students.csv','Roll,Name,Class,Parent WhatsApp\n'+db.students.map(s=>[s.roll,s.name,s.cls,s.phone].join(',')).join('\n'),'text/csv')}
 function importData(e){let f=e.target.files[0];if(!f)return;f.text().then(t=>{db=JSON.parse(t);save();$('bMsg').textContent='✅ Backup restored'})}
-$('aDate').value=today();$('tDate').value=today();
+$('aDate').value=today();$('regMonth').value=today().slice(0,7);$('tDate').value=today();
 let mon=new Date();mon.setDate(mon.getDate()-((mon.getDay()+6)%7));$('rDate').value=mon.toISOString().slice(0,10);
 renderAll();
 </script></body></html>
