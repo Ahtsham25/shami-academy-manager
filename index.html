@@ -1,5 +1,13 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Shami Academy Manager</title>
+<meta name="theme-color" content="#063f38">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="Shami Academy">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" type="image/png" sizes="192x192" href="icon-192.png">
+<link rel="apple-touch-icon" href="apple-touch-icon.png">
 <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700;800&display=swap" rel="stylesheet">
 <style>
 *{box-sizing:border-box}body{margin:0;font-family:Montserrat,Arial;background:#f4f1e8;color:#12332e}
@@ -99,6 +107,13 @@ button,a{-webkit-tap-highlight-color:transparent}
  #aList td:last-child{width:70%}
 }
 
+.installCard{background:linear-gradient(135deg,#063f38,#0a6b5e);color:#fff}
+.installCard h2{color:#fff;margin:2px 0 6px}.installCard p{margin:0 0 12px;opacity:.92;font-size:14px;line-height:1.55}
+.installBtn{background:#e85d2a;color:#fff;border:0;padding:13px 20px;border-radius:12px;font-weight:800;font-size:16px;cursor:pointer;min-height:52px;width:100%}
+.installHelp{margin-top:12px;background:#ffffff22;border-radius:12px;padding:12px 14px;font-size:14px;line-height:1.7}
+.backupNote{background:#fff7e6;border:1.5px solid #e8a13a;border-radius:14px;padding:13px 15px;margin:0 0 16px;font-size:14px;line-height:1.65}
+.backupNote b{color:#9a5b00}.backupOk{background:#eaf7f0;border-color:#1e9e62}.backupOk b{color:#087443}
+@media(max-width:700px){.installBtn{font-size:15px}}
 </style></head><body>
 <header><h1>🎓 Shami Academy Manager</h1><p>Students • Daily Attendance • Tests & Marks • Fees • Weekly WhatsApp Report</p></header>
 <nav>
@@ -107,6 +122,11 @@ button,a{-webkit-tap-highlight-color:transparent}
 </nav>
 <main>
 <section id="dash"><div class="grid" id="stats"></div>
+<div id="dashBackupNote"></div>
+<div class="card installCard" id="installCard"><h2>📱 Install App / موبائل پر ایپ لگائیں</h2>
+<p>Is app ko mobile ki Home screen par laga lein — phir ye aam app ki tarah khulegi, aur internet na ho tab bhi chalegi.<br>Install this app on your phone Home screen. It will open like a normal app and also work offline.</p>
+<button class="installBtn" type="button" onclick="installApp()">📲 Install App / موبائل پر ایپ لگائیں</button>
+<div class="installHelp hide" id="installHelp">Agar Install ka button khud na aaye to:<br>1. Chrome browser mein ye page kholein.<br>2. Upar right side par <b>⋮</b> (teen nuqte) dabayein.<br>3. <b>“Add to Home screen”</b> ya <b>“Install app”</b> dabayein.<br>4. <b>Install / Add</b> dabayein — app Home screen par aa jayegi.<br><span class="small" style="color:#fff;opacity:.85">iPhone (Safari): Share button ⬆ dabayein, phir “Add to Home Screen” chunein.</span></div></div>
 <div class="card"><h2>Today</h2><div id="todayBox"></div></div>
 <div class="card"><h2>How it works</h2><p>1. Add students with parent WhatsApp number.<br>2. Mark attendance daily.<br>3. Enter test total and obtained marks.<br>4. Open Weekly Report and tap WhatsApp for each parent. The report is written automatically.</p>
 <button class="btn light" onclick="sample()">Load Sample Students</button></div></section>
@@ -177,6 +197,8 @@ button,a{-webkit-tap-highlight-color:transparent}
 
 <section id="backup" class="hide"><div class="card"><h2>Database Backup</h2>
 <p>All data is saved in this browser database. Download a backup file regularly, and restore it on any phone or computer.</p>
+<div class="backupNote" id="backupNote"><b>⚠ Zaroori baat:</b> Saara data (students, hazri, fees, result, signature) <b>isi mobile / isi browser</b> mein save hai — internet par nahi jata. Mobile badalne, browser ka data saaf (clear) karne, ya app hatane se pehle <b>Backup lazmi download karein</b>, warna data khatam ho sakta hai. Har haftay Backup download karke apne paas mehfooz rakhein.<br><span class="small">Your data lives only in this phone/browser. Download a Backup regularly, and always before changing phone or clearing the browser.</span></div>
+<p id="lastBackupLine" style="font-weight:700"></p>
 <button class="btn" onclick="exportData()">⬇ Download Backup</button>
 <button class="btn light" onclick="exportCSV()">⬇ Students CSV</button><br><br>
 <label>Restore Backup</label><input type="file" id="imp" accept=".json" onchange="importData(event)">
@@ -381,13 +403,58 @@ ${termBoxes}
 <tr><td colspan="2"><b>Grand Total</b></td><td><b>${tot}</b></td><td><b>${obt}</b></td><td><b>${pct}%</b></td><td><span class="grade">${grade(pct)}</span></td></tr></table>
 <p><b>Attendance (${mv}):</b> Present ${p} • Absent ${a} • Leave ${l}</p>
 <div class="signRow"><div class="signBox"><div class="signSpace"></div>Teacher Signature</div><div class="signBox"><div class="signSpace">${db.signature?`<img src="${db.signature}" alt="Principal Signature">`:''}</div>Principal Signature</div></div></div>`}
-function renderAll(){fillClassSelects();renderFees();renderSubjects();renderResult();renderDash();renderStudents();renderTests();renderTestForm();if(!$('att').classList.contains('hide'))renderAtt();if(!$('report').classList.contains('hide'))renderReport();if(!$('register').classList.contains('hide'))renderRegister()}
+function renderAll(){renderBackupInfo();fillClassSelects();renderFees();renderSubjects();renderResult();renderDash();renderStudents();renderTests();renderTestForm();if(!$('att').classList.contains('hide'))renderAtt();if(!$('report').classList.contains('hide'))renderReport();if(!$('register').classList.contains('hide'))renderRegister()}
 function sample(){if(db.students.length)return alert('Students already added');
 db.students=[{id:1,name:'Ali Ahmad',cls:'Class 9',roll:'1',phone:'03000000001',fee:2000},{id:2,name:'Fatima Noor',cls:'Class 9',roll:'2',phone:'03000000002',fee:2000},{id:3,name:'Usman Tariq',cls:'Class 10',roll:'3',phone:'03000000003',fee:2500}];db.feeStructure=[{id:11,cls:'Class 9',amount:2000},{id:12,cls:'Class 10',amount:2500}];save()}
 function download(name,text,type){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;a.click()}
-function exportData(){download('shami-academy-backup.json',JSON.stringify(db,null,2),'application/json')}
+function exportData(){download('shami-academy-backup.json',JSON.stringify(db,null,2),'application/json');try{localStorage.setItem(LAST_BACKUP_KEY,new Date().toISOString())}catch(e){}renderBackupInfo();if($('bMsg'))$('bMsg').textContent='✅ Backup download ho gaya. Is file ko mehfooz rakhein.'}
 function exportCSV(){download('students.csv','Roll,Name,Class,Monthly Fee,Fee Submitted This Month,Fee Pending,Parent WhatsApp\n'+db.students.map(s=>{let f=feeInfo(s,today().slice(0,7));return [s.roll,s.name,s.cls,f.due,f.paid,f.pending,s.phone].join(',')}).join('\n'),'text/csv')}
 function importData(e){let f=e.target.files[0];if(!f)return;f.text().then(t=>{db=JSON.parse(t);if(!db.feeStructure)db.feeStructure=[];if(!db.fees)db.fees={};if(!db.subjects)db.subjects=[...ALL_SUBJECTS];save();loadSavedSignature();$('bMsg').textContent='✅ Backup restored'})}
+/* ===== PWA install + offline + data safety (additive) ===== */
+const LAST_BACKUP_KEY='shamiAcademyLastBackup_v1';
+function lastBackupDate(){try{let v=localStorage.getItem(LAST_BACKUP_KEY);return v?new Date(v):null}catch(e){return null}}
+function fmtBackupDate(d){return d.toLocaleDateString('en-GB',{day:'numeric',month:'short',year:'numeric'})}
+function renderBackupInfo(){
+  let last=lastBackupDate(),hasStudents=!!(db.students&&db.students.length);
+  let daysOld=last?Math.floor((Date.now()-last.getTime())/86400000):null;
+  let stale=hasStudents&&(!last||daysOld>7);
+  let line=$('lastBackupLine');
+  if(line)line.textContent=last?('Last backup: '+fmtBackupDate(last)+(daysOld>0?' ('+daysOld+' din pehle)':' (aaj)')):'Last backup: kabhi nahi / never';
+  let note=$('backupNote');
+  if(note)note.classList.toggle('backupOk',!!last&&!stale);
+  let dash=$('dashBackupNote');
+  if(dash){
+    if(stale){
+      dash.innerHTML='<div class="backupNote"><b>⚠ Backup ki yaad-dehani:</b> '+(last?('Aakhri backup '+fmtBackupDate(last)+' ko liya tha ('+daysOld+' din ho gaye).'):'Abhi tak koi Backup download nahi hua.')+' Data sirf isi mobile/browser mein hai — <b>Backup</b> wale hisse se abhi Backup download kar lein, taake mobile badalne ya browser clear honay par data mehfooz rahe.</div>';
+    }else if(hasStudents&&last){
+      dash.innerHTML='<div class="backupNote backupOk"><b>✅ Data mehfooz hai:</b> Last backup: '+fmtBackupDate(last)+'. Data isi mobile/browser mein save hota hai, is liye har haftay Backup download karte rahein.</div>';
+    }else{
+      dash.innerHTML='<div class="backupNote"><b>⚠ Data ki hifazat:</b> Data sirf isi mobile/browser mein save hota hai. Students add karne ke baad <b>Backup</b> download karke mehfooz rakhein — mobile badalne ya browser clear karne se pehle lazmi.</div>';
+    }
+  }
+}
+let deferredInstallPrompt=null;
+window.addEventListener('beforeinstallprompt',function(e){e.preventDefault();deferredInstallPrompt=e;});
+window.addEventListener('appinstalled',function(){deferredInstallPrompt=null;markInstalled();});
+function isStandalone(){return window.matchMedia('(display-mode: standalone)').matches||window.navigator.standalone===true}
+function markInstalled(){let c=$('installCard');if(c)c.classList.add('hide');}
+async function installApp(){
+  if(isStandalone()){markInstalled();return}
+  if(deferredInstallPrompt){
+    deferredInstallPrompt.prompt();
+    try{await deferredInstallPrompt.userChoice}catch(e){}
+    deferredInstallPrompt=null;
+  }else{
+    let h=$('installHelp');if(h)h.classList.toggle('hide');
+  }
+}
+if(isStandalone())markInstalled();
+/* Ask the browser to keep this app's data (best effort, no effect on data) */
+if(navigator.storage&&navigator.storage.persist){navigator.storage.persist().catch(function(){});}
+/* Offline support: service worker (network-first for the page) */
+if('serviceWorker' in navigator){
+  window.addEventListener('load',function(){navigator.serviceWorker.register('sw.js').catch(function(){});});
+}
 $('feeMonth').value=today().slice(0,7);$('aDate').value=today();$('regMonth').value=today().slice(0,7);$('rcMonth').value=today().slice(0,7);$('tDate').value=today();
 let mon=new Date();mon.setDate(mon.getDate()-((mon.getDay()+6)%7));$('rDate').value=mon.toISOString().slice(0,10);
 renderAll();
