@@ -1,7 +1,7 @@
 /* Shami Academy Manager service worker.
    NETWORK-FIRST for the page (index.html) so updates are never stuck stale;
    the cached copy is only used when offline. Bump CACHE on each release. */
-const CACHE = 'shami-academy-v10';
+const CACHE = 'shami-academy-v11';
 const CORE = ['./', './index.html', './manifest.webmanifest', './icon-192.png', './icon-512.png', './apple-touch-icon.png'];
 
 self.addEventListener('install', (e) => {
