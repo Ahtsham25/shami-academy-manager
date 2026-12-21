@@ -91,11 +91,13 @@ function renderStudents(){let q=($('sSearch').value||'').toLowerCase(),list=db.s
 $('sCount').textContent='('+db.students.length+')';
 $('sList').innerHTML=list.length?'<table><tr><th>Roll</th><th>Name</th><th>Class</th><th>Parent WhatsApp</th><th></th></tr>'+list.map(s=>`<tr><td>${esc(s.roll)}</td><td><b>${esc(s.name)}</b></td><td>${esc(s.cls)}</td><td>${esc(s.phone)}</td><td><button class="btn red" onclick="delStudent(${s.id})">Delete</button></td></tr>`).join('')+'</table>':'No students yet.'}
 let attDraft={};
+function absentText(s,d){return `Assalam-o-Alaikum,\nAaj aap ka bacha ${s.name} (${s.cls}) academy se absent hai.\nDate: ${d}\nBaraye meharbani wajah bata dein. JazakAllah.\n— ${db.academyName||'Shami Academy'}`}
+function absentBtn(s,d){return `<a href="https://wa.me/${waNum(s.phone)}?text=${encodeURIComponent(absentText(s,d))}" target="_blank"><button class="btn orange">📲 WhatsApp Absent Message</button></a>`}
 function renderAtt(){let d=$('aDate').value||today();attDraft={...(db.attendance[d]||{})};
 $('aList').innerHTML=db.students.length?'<table><tr><th>Student</th><th>Class</th><th>Present / Absent / Leave</th></tr>'+db.students.map(s=>`<tr><td><b>${esc(s.name)}</b></td><td>${esc(s.cls)}</td><td>${['P','A','L'].map(x=>`<button class="pill ${attDraft[s.id]==x?x:''}" onclick="attDraft[${s.id}]='${x}';renderAttKeep()">${x=='P'?'Present':x=='A'?'Absent':'Leave'}</button>`).join(' ')}</td></tr>`).join('')+'</table>':'Add students first.'}
 function renderAttKeep(){let keep={...attDraft};renderAtt();attDraft=keep;
 document.querySelectorAll('#aList .pill').forEach(p=>{});renderAtt2()}
-function renderAtt2(){let d=$('aDate').value;$('aList').innerHTML='<table><tr><th>Student</th><th>Class</th><th>Present / Absent / Leave</th></tr>'+db.students.map(s=>`<tr><td><b>${esc(s.name)}</b></td><td>${esc(s.cls)}</td><td>${['P','A','L'].map(x=>`<button class="pill ${attDraft[s.id]==x?x:''}" onclick="attDraft[${s.id}]='${x}';renderAtt2()">${x=='P'?'Present':x=='A'?'Absent':'Leave'}</button>`).join(' ')}</td></tr>`).join('')+'</table>'}
+function renderAtt2(){let d=$('aDate').value;$('aList').innerHTML='<table><tr><th>Student</th><th>Class</th><th>Present / Absent / Leave</th></tr>'+db.students.map(s=>`<tr><td><b>${esc(s.name)}</b></td><td>${esc(s.cls)}</td><td>${['P','A','L'].map(x=>`<button class="pill ${attDraft[s.id]==x?x:''}" onclick="attDraft[${s.id}]='${x}';renderAtt2()">${x=='P'?'Present':x=='A'?'Absent':'Leave'}</button>`).join(' ')} ${attDraft[s.id]=='A'?absentBtn(s,$('aDate').value):''}</td></tr>`).join('')+'</table>'}
 function markAll(x){db.students.forEach(s=>attDraft[s.id]=x);renderAtt2()}
 function saveAtt(){db.attendance[$('aDate').value]={...attDraft};save();$('aMsg').textContent='✅ Saved'}
 function renderTestForm(){let cls=$('tClass').value.trim().toLowerCase(),list=db.students.filter(s=>!cls||s.cls.toLowerCase()==cls);
@@ -122,7 +124,7 @@ return `<div class="card"><h3>${esc(s.name)} (${esc(s.cls)})</h3><div class="msg
 <a href="https://wa.me/${waNum(s.phone)}?text=${encodeURIComponent(txt)}" target="_blank"><button class="btn orange">Send on WhatsApp</button></a></div>`}).join(''):'Add students first.'}
 function renderDash(){let d=today(),att=db.attendance[d]||{},p=Object.values(att).filter(x=>x=='P').length,a=Object.values(att).filter(x=>x=='A').length;
 $('stats').innerHTML=[['Students',db.students.length],['Present Today',p],['Absent Today',a],['Total Tests',db.tests.length]].map(x=>`<div class="card"><div class="stat">${x[1]}</div>${x[0]}</div>`).join('');
-$('todayBox').innerHTML=db.students.length?db.students.map(s=>`<p><b>${esc(s.name)}</b> — ${att[s.id]=='P'?'✅ Present':att[s.id]=='A'?'❌ Absent':att[s.id]=='L'?'🟠 Leave':'Not marked'}</p>`).join(''):'Add students to start.'}
+$('todayBox').innerHTML=db.students.length?db.students.map(s=>`<p><b>${esc(s.name)}</b> — ${att[s.id]=='P'?'✅ Present':att[s.id]=='A'?'❌ Absent '+absentBtn(s,d):att[s.id]=='L'?'🟠 Leave':'Not marked'}</p>`).join(''):'Add students to start.'}
 function renderSubjects(){let cur=$('tSubject').value;$('tSubject').innerHTML=db.subjects.map(x=>`<option ${x==cur?'selected':''}>${esc(x)}</option>`).join('')}
 function renderRegister(){let mv=$('regMonth').value||today().slice(0,7),[y,m]=mv.split('-').map(Number),days=new Date(y,m,0).getDate();
 let cls=($('regClass').value||'').trim().toLowerCase(),list=db.students.filter(s=>!cls||s.cls.toLowerCase()==cls);
