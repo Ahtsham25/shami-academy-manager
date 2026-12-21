@@ -132,10 +132,10 @@ button,a{-webkit-tap-highlight-color:transparent}
 <button class="btn light" onclick="sample()">Load Sample Students</button></div></section>
 
 <section id="students" class="hide"><div class="card"><h2>Add Student</h2>
-<div class="row"><div><label>Student Name</label><input id="sName"></div><div><label>Class / Group</label><input id="sClass" placeholder="Class 9"></div>
+<div class="row"><div><label>Student Name</label><input id="sName"></div><div><label>Father Name</label><input id="sFather"></div><div><label>Class / Group</label><input id="sClass" placeholder="Class 9"></div>
 <div><label>Roll No</label><input id="sRoll"></div><div><label>Monthly Fee (Rs, optional)</label><input id="sFee" type="number" min="0" placeholder="e.g. 2000"></div><div><label>Parent WhatsApp (03xxxxxxxxx)</label><input id="sPhone" inputmode="tel"></div></div>
 <button class="btn orange" onclick="addStudent()">+ Add Student</button></div>
-<div class="card"><h2>Students <span id="sCount"></span></h2><label>Class-wise Categories</label><div class="catChips" id="sCats"></div><input id="sSearch" placeholder="Search name, roll or class..." oninput="renderStudents()"><div id="sList"></div></div></section>
+<div class="card"><h2>Students <span id="sCount"></span></h2><label>Class-wise Categories</label><div class="catChips" id="sCats"></div><input id="sSearch" placeholder="Search name, father, roll or class..." oninput="renderStudents()"><div id="sList"></div></div></section>
 
 <section id="att" class="hide"><div class="card"><h2>Daily Attendance</h2>
 <label>Date</label><input type="date" id="aDate" onchange="renderAtt()"><label>Class-wise Categories</label><div class="catChips" id="aCats"></div>
@@ -201,7 +201,9 @@ button,a{-webkit-tap-highlight-color:transparent}
 <p id="lastBackupLine" style="font-weight:700"></p>
 <button class="btn" onclick="exportData()">⬇ Download Backup</button>
 <button class="btn light" onclick="exportCSV()">⬇ Students CSV</button><br><br>
-<label>Restore Backup</label><input type="file" id="imp" accept=".json" onchange="importData(event)">
+<label>Import Students — Merge (purana data mehfooz rahega)</label><input type="file" id="impStudents" accept=".json" onchange="importStudentsMerge(event)">
+<p class="small">Register wali students file yahan select karein. Students class-wise add ho jayenge; pehle se maujood students, hazri, fees, tests aur signature delete nahi honge. Dobara wohi file lagane se duplicate students nahi banenge.</p>
+<label>Restore Backup (poora data replace ho jayega)</label><input type="file" id="imp" accept=".json" onchange="importData(event)">
 <p id="bMsg"></p></div></section>
 </main>
 <script>
@@ -233,19 +235,19 @@ function fillClassSelects(){['regClass','tClass','feeClass','rClass'].forEach(fi
 function inClass(s,filter){return !filter||className(s).toLowerCase()===String(filter).toLowerCase()}
 
 function addStudent(){let n=$('sName').value.trim();if(!n)return alert('Enter student name');
-db.students.push({id:Date.now(),name:n,cls:$('sClass').value.trim(),roll:$('sRoll').value.trim(),phone:$('sPhone').value.trim(),fee:+$('sFee').value||0});
-$('sName').value=$('sRoll').value=$('sPhone').value=$('sFee').value='';save()}
+db.students.push({id:Date.now(),name:n,father:$('sFather').value.trim(),cls:$('sClass').value.trim(),roll:$('sRoll').value.trim(),phone:$('sPhone').value.trim(),fee:+$('sFee').value||0});
+$('sName').value=$('sFather').value=$('sRoll').value=$('sPhone').value=$('sFee').value='';save()}
 function delStudent(id){if(confirm('Delete this student?')){db.students=db.students.filter(s=>s.id!=id);save()}}
 function renderStudents(){$('sCats').innerHTML=catChipsHTML(studentClassFilter,'setStudentClass');
 let q=($('sSearch').value||'').toLowerCase();
-let list=db.students.filter(s=>inClass(s,studentClassFilter)&&(s.name+' '+s.cls+' '+s.roll).toLowerCase().includes(q));
+let list=db.students.filter(s=>inClass(s,studentClassFilter)&&(s.name+' '+(s.father||'')+' '+s.cls+' '+s.roll).toLowerCase().includes(q));
 $('sCount').textContent='('+list.length+(studentClassFilter?' in '+studentClassFilter:'')+' / '+db.students.length+')';
 if(!list.length){$('sList').innerHTML='No students in this category.';return}
 let groups={};list.forEach(s=>{let c=className(s);(groups[c]=groups[c]||[]).push(s)});
 $('sList').innerHTML=Object.keys(groups).sort((a,b)=>a.localeCompare(b,undefined,{numeric:true})).map(c=>
 `<h3 class="classHead">${esc(c)} <small>(${groups[c].length} students)</small></h3>`+
-'<table><tr><th>Roll</th><th>Name</th><th>Class</th><th>Monthly Fee</th><th>This Month</th><th>Parent WhatsApp</th><th></th></tr>'+
-groups[c].map(s=>{let f=feeInfo(s,today().slice(0,7));return `<tr><td>${esc(s.roll)}</td><td><b>${esc(s.name)}</b></td><td>${esc(s.cls)}</td><td>${f.due?'Rs '+f.due.toLocaleString():'—'}</td><td>${feeBadge(f)}</td><td>${esc(s.phone)}</td><td><button class="btn red" onclick="delStudent(${s.id})">Delete</button></td></tr>`}).join('')+'</table>').join('')}
+'<table><tr><th>Roll</th><th>Name</th><th>Father Name</th><th>Class</th><th>Monthly Fee</th><th>This Month</th><th>Parent WhatsApp</th><th></th></tr>'+
+groups[c].map(s=>{let f=feeInfo(s,today().slice(0,7));return `<tr><td>${esc(s.roll)}</td><td><b>${esc(s.name)}</b></td><td>${esc(s.father||'')}</td><td>${esc(s.cls)}</td><td>${f.due?'Rs '+f.due.toLocaleString():'—'}</td><td>${feeBadge(f)}</td><td>${esc(s.phone)}</td><td><button class="btn red" onclick="delStudent(${s.id})">Delete</button></td></tr>`}).join('')+'</table>').join('')}
 function studentFee(s){if(+s.fee>0)return +s.fee;let f=(db.feeStructure||[]).find(x=>String(x.cls).trim().toLowerCase()===String(s.cls||'').trim().toLowerCase());return f?+f.amount||0:0}
 function feeInfo(s,month){let due=studentFee(s),rec=((db.fees||{})[month]||{})[s.id]||{},paid=+rec.paid||0;
 let status=due>0&&paid>=due?'paid':paid>0?'partial':'pending';
@@ -397,7 +399,7 @@ let title=type=='monthly'?'Monthly Result Card • '+mv:type=='both'?'First + Se
 let waTxt=resultWhatsText(st,type,mv,tests,tot,obt,pct,{p,a,l});
 $('rcWhats').innerHTML=st.phone?`<a href="https://wa.me/${waNum(st.phone)}?text=${encodeURIComponent(waTxt)}" target="_blank"><button class="btn">📲 Send Result Home on WhatsApp</button></a>`:'<span class="small">Parent WhatsApp number add karein, phir result ghar bheja ja sakega.</span>';
 $('rcBox').innerHTML=`<div class="rcard"><div class="rcardHead">${db.logo?`<img src="${db.logo}">`:'<div style="font-size:54px">🎓</div>'}<h2>${esc(db.academyName||'Shami Academy')}</h2><div><b>${esc(title)}</b></div></div>
-<p><b>Student:</b> ${esc(st.name)} &nbsp; <b>Class:</b> ${esc(st.cls)} &nbsp; <b>Roll No:</b> ${esc(st.roll||'-')}</p>
+<p><b>Student:</b> ${esc(st.name)}${st.father?' &nbsp; <b>Father Name:</b> '+esc(st.father):''} &nbsp; <b>Class:</b> ${esc(st.cls)} &nbsp; <b>Roll No:</b> ${esc(st.roll||'-')}</p>
 ${termBoxes}
 <table><tr><th>Subject</th><th>Date</th><th>Total</th><th>Obtained</th><th>%</th><th>Grade</th></tr>${rows}
 <tr><td colspan="2"><b>Grand Total</b></td><td><b>${tot}</b></td><td><b>${obt}</b></td><td><b>${pct}%</b></td><td><span class="grade">${grade(pct)}</span></td></tr></table>
@@ -408,8 +410,17 @@ function sample(){if(db.students.length)return alert('Students already added');
 db.students=[{id:1,name:'Ali Ahmad',cls:'Class 9',roll:'1',phone:'03000000001',fee:2000},{id:2,name:'Fatima Noor',cls:'Class 9',roll:'2',phone:'03000000002',fee:2000},{id:3,name:'Usman Tariq',cls:'Class 10',roll:'3',phone:'03000000003',fee:2500}];db.feeStructure=[{id:11,cls:'Class 9',amount:2000},{id:12,cls:'Class 10',amount:2500}];save()}
 function download(name,text,type){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;a.click()}
 function exportData(){download('shami-academy-backup.json',JSON.stringify(db,null,2),'application/json');try{localStorage.setItem(LAST_BACKUP_KEY,new Date().toISOString())}catch(e){}renderBackupInfo();if($('bMsg'))$('bMsg').textContent='✅ Backup download ho gaya. Is file ko mehfooz rakhein.'}
-function exportCSV(){download('students.csv','Roll,Name,Class,Monthly Fee,Fee Submitted This Month,Fee Pending,Parent WhatsApp\n'+db.students.map(s=>{let f=feeInfo(s,today().slice(0,7));return [s.roll,s.name,s.cls,f.due,f.paid,f.pending,s.phone].join(',')}).join('\n'),'text/csv')}
+function exportCSV(){let q=v=>'"'+String(v??'').replace(/"/g,'""')+'"';download('students.csv','Roll,Name,Father Name,Class,Monthly Fee,Fee Submitted This Month,Fee Pending,Parent WhatsApp\n'+db.students.map(s=>{let f=feeInfo(s,today().slice(0,7));return [s.roll,s.name,s.father||'',s.cls,f.due,f.paid,f.pending,s.phone].map(q).join(',')}).join('\n'),'text/csv')}
 function importData(e){let f=e.target.files[0];if(!f)return;f.text().then(t=>{db=JSON.parse(t);if(!db.feeStructure)db.feeStructure=[];if(!db.fees)db.fees={};if(!db.subjects)db.subjects=[...ALL_SUBJECTS];save();loadSavedSignature();$('bMsg').textContent='✅ Backup restored'})}
+function importStudentsMerge(e){let f=e.target.files[0];if(!f)return;f.text().then(t=>{try{let inc=JSON.parse(t),list=Array.isArray(inc)?inc:(inc.students||[]);
+if(!list.length){$('bMsg').textContent='⚠ Is file mein students nahi mile.';return}
+let key=s=>[s.name,s.father||'',s.cls,s.roll].map(x=>String(x||'').trim().toLowerCase()).join('|');
+let seen=new Set(db.students.map(key)),ids=new Set(db.students.map(s=>s.id)),added=0,skipped=0;
+list.forEach(s=>{if(!s||!s.name)return;let k=key(s);if(seen.has(k)){skipped++;return}seen.add(k);
+let id=s.id;if(!id||ids.has(id))id=Date.now()+added;ids.add(id);
+db.students.push({id,name:String(s.name).trim(),father:String(s.father||'').trim(),cls:String(s.cls||'').trim(),roll:String(s.roll??'').trim(),phone:String(s.phone||'').trim(),fee:+s.fee||0});added++});
+save();$('bMsg').textContent='✅ '+added+' students class-wise add ho gaye'+(skipped?' ('+skipped+' pehle se thay, duplicate nahi banaye)':'')+'. Kul students: '+db.students.length;
+}catch(err){$('bMsg').textContent='⚠ File parhi nahi gayi. Sahi students backup file select karein.'}})}
 /* ===== PWA install + offline + data safety (additive) ===== */
 const LAST_BACKUP_KEY='shamiAcademyLastBackup_v1';
 function lastBackupDate(){try{let v=localStorage.getItem(LAST_BACKUP_KEY);return v?new Date(v):null}catch(e){return null}}
