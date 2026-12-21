@@ -15,7 +15,7 @@ label{font-size:13px;font-weight:700}.row{display:grid;grid-template-columns:rep
 .btn{border:0;background:#0a6b5e;color:#fff;padding:11px 16px;border-radius:10px;font-weight:800;cursor:pointer}.btn.orange{background:#e85d2a}.btn.light{background:#e7e2d4;color:#12332e}.btn.red{background:#c0392b}
 table{width:100%;border-collapse:collapse}th,td{padding:9px;border-bottom:1px solid #eee;text-align:left;font-size:14px}
 .pill{border:1px solid #bbb;background:#fff;border-radius:999px;padding:7px 12px;cursor:pointer;font-weight:800}.pill.P{background:#1e9e62;color:#fff}.pill.A{background:#d43a2f;color:#fff}.pill.L{background:#e8a13a;color:#fff}
-.hide{display:none}.regWrap{overflow:auto;max-height:75vh;border:1px solid #ddd;border-radius:12px}.regWrap table{border-collapse:separate;border-spacing:0;min-width:1100px}.regWrap th,.regWrap td{border-bottom:1px solid #eee;border-right:1px solid #f0f0f0;text-align:center;padding:6px 3px;font-size:12px}.regWrap th{position:sticky;top:0;background:#063f38;color:#fff;z-index:2}.regWrap td:first-child,.regWrap th:first-child{position:sticky;left:0;background:#fff;text-align:left;min-width:130px;z-index:1}.regWrap th:first-child{background:#063f38;z-index:3}.cell{width:28px;height:28px;border:1px solid #ccc;border-radius:7px;background:#fff;font-weight:800;cursor:pointer}.cell.P{background:#1e9e62;color:#fff}.cell.A{background:#d43a2f;color:#fff}.cell.L{background:#e8a13a;color:#fff}.sun{background:#fff3e0!important}.rcard{max-width:760px;margin:auto;background:#fff;border:3px solid #063f38;border-radius:18px;padding:24px}.rcardHead{text-align:center;border-bottom:3px double #e85d2a;padding-bottom:12px}.rcardHead img{width:92px;height:92px;object-fit:contain;border-radius:16px}.rcard h2{margin:6px 0;color:#063f38}.rcard table th{background:#063f38;color:#fff}.grade{display:inline-block;background:#e85d2a;color:#fff;border-radius:999px;padding:6px 16px;font-weight:800}@media print{nav,header,.noprint{display:none}main{max-width:none}.regWrap{overflow:visible;max-height:none}}.msg{white-space:pre-wrap;background:#f7f7f2;padding:12px;border-radius:12px;font-size:14px}
+.hide{display:none}.regWrap{overflow:auto;max-height:75vh;border:1px solid #ddd;border-radius:12px}.regWrap table{border-collapse:separate;border-spacing:0;min-width:1100px}.regWrap th,.regWrap td{border-bottom:1px solid #eee;border-right:1px solid #f0f0f0;text-align:center;padding:6px 3px;font-size:12px}.regWrap th{position:sticky;top:0;background:#063f38;color:#fff;z-index:2}.regWrap td:first-child,.regWrap th:first-child{position:sticky;left:0;background:#fff;text-align:left;min-width:130px;z-index:1}.regWrap th:first-child{background:#063f38;z-index:3}.cell{width:28px;height:28px;border:1px solid #ccc;border-radius:7px;background:#fff;font-weight:800;cursor:pointer}.cell.P{background:#1e9e62;color:#fff}.cell.A{background:#d43a2f;color:#fff}.cell.L{background:#e8a13a;color:#fff}.sun{background:#fff3e0!important}.rcard{max-width:760px;margin:auto;background:#fff;border:3px solid #063f38;border-radius:18px;padding:24px}.rcardHead{text-align:center;border-bottom:3px double #e85d2a;padding-bottom:12px}.rcardHead img{width:92px;height:92px;object-fit:contain;border-radius:16px}.rcard h2{margin:6px 0;color:#063f38}.rcard table th{background:#063f38;color:#fff}.grade{display:inline-block;background:#e85d2a;color:#fff;border-radius:999px;padding:6px 16px;font-weight:800}@media print{nav,header,.noprint{display:none}main{max-width:none}.regWrap{overflow:visible;max-height:none}}.badge{display:inline-block;padding:4px 10px;border-radius:999px;font-size:12px;font-weight:800}.badge.paid{background:#dff5e8;color:#087443}.badge.pending{background:#ffe3df;color:#b42318}.badge.partial{background:#fff0d6;color:#9a5b00}.feeRow{display:grid;grid-template-columns:1.4fr .7fr .7fr .8fr auto;gap:10px;align-items:center;padding:12px 0;border-bottom:1px solid #eee}.feeRow input{margin:0}.feeAmt{font-weight:800;color:#063f38}.small{font-size:12px;color:#667}.msg{white-space:pre-wrap;background:#f7f7f2;padding:12px;border-radius:12px;font-size:14px}
 
 /* Mobile responsive */
 html,body{max-width:100%;overflow-x:hidden}
@@ -45,8 +45,7 @@ button,a{-webkit-tap-highlight-color:transparent}
  table{max-width:100%}
  th,td{padding:8px 5px;font-size:13px;word-break:break-word;vertical-align:top}
  /* Students: Roll | Name | Phone | Delete (Class hidden on small screens, still searchable) */
- #sList table th:nth-child(3),#sList table td:nth-child(3){display:none}
- #sList td:nth-child(4){font-size:12px;word-break:break-all}
+ #sList table th:nth-child(3),#sList table td:nth-child(3),#sList table th:nth-child(6),#sList table td:nth-child(6){display:none}
  #sList .btn{padding:8px 9px;font-size:12px;min-height:40px}
  /* Attendance: Name | P/A/L buttons fit screen, no side scroll */
  #aList table th:nth-child(2),#aList table td:nth-child(2){display:none}
@@ -79,6 +78,13 @@ button,a{-webkit-tap-highlight-color:transparent}
  .rcard table th:nth-child(2),.rcard table td:nth-child(2){display:none}
  .rcard th,.rcard td{font-size:12px;padding:7px 4px}
  .grade{padding:4px 11px}
+ /* Fees: one student card per row, fits phone */
+ #fees .btn.orange,#fees .btn.light{width:100%;margin:4px 0}
+ .feeRow{grid-template-columns:1fr 1fr;gap:8px;padding:14px 0}
+ .feeRow .feeStudent{grid-column:1/-1}
+ .feeRow .feeActions{grid-column:1/-1;display:grid;grid-template-columns:1fr 1fr;gap:8px}
+ .feeRow .feeActions .btn,.feeRow .feeActions a .btn{width:100%}
+ #feeStructList .btn{padding:8px 10px;font-size:12px;min-height:40px}
 }
 @media(max-width:380px){
  .grid{grid-template-columns:1fr 1fr}
@@ -90,10 +96,10 @@ button,a{-webkit-tap-highlight-color:transparent}
 }
 
 </style></head><body>
-<header><h1>🎓 Shami Academy Manager</h1><p>Students • Daily Attendance • Tests & Marks • Weekly WhatsApp Report</p></header>
+<header><h1>🎓 Shami Academy Manager</h1><p>Students • Daily Attendance • Tests & Marks • Fees • Weekly WhatsApp Report</p></header>
 <nav>
 <button data-t="dash" class="on">Dashboard</button><button data-t="students">Students</button><button data-t="att">Attendance</button><button data-t="register">Monthly Register</button>
-<button data-t="tests">Tests</button><button data-t="report">Weekly Report</button><button data-t="result">Result Card</button><button data-t="backup">Backup</button>
+<button data-t="tests">Tests</button><button data-t="fees">💰 Fees</button><button data-t="report">Weekly Report</button><button data-t="result">Result Card</button><button data-t="backup">Backup</button>
 </nav>
 <main>
 <section id="dash"><div class="grid" id="stats"></div>
@@ -103,7 +109,7 @@ button,a{-webkit-tap-highlight-color:transparent}
 
 <section id="students" class="hide"><div class="card"><h2>Add Student</h2>
 <div class="row"><div><label>Student Name</label><input id="sName"></div><div><label>Class / Group</label><input id="sClass" placeholder="Class 9"></div>
-<div><label>Roll No</label><input id="sRoll"></div><div><label>Parent WhatsApp (03xxxxxxxxx)</label><input id="sPhone" inputmode="tel"></div></div>
+<div><label>Roll No</label><input id="sRoll"></div><div><label>Monthly Fee (Rs, optional)</label><input id="sFee" type="number" min="0" placeholder="e.g. 2000"></div><div><label>Parent WhatsApp (03xxxxxxxxx)</label><input id="sPhone" inputmode="tel"></div></div>
 <button class="btn orange" onclick="addStudent()">+ Add Student</button></div>
 <div class="card"><h2>Students <span id="sCount"></span></h2><input id="sSearch" placeholder="Search name or class..." oninput="renderStudents()"><div id="sList"></div></div></section>
 
@@ -124,6 +130,23 @@ button,a{-webkit-tap-highlight-color:transparent}
 <div><label>Date</label><input type="date" id="tDate"></div><div><label>Total Marks</label><input type="number" id="tTotal" value="50"></div></div>
 <div id="tList"></div><br><button class="btn orange" onclick="saveTest()">Save Test Marks</button> <span id="tMsg"></span></div>
 <div class="card"><h2>Saved Tests</h2><div id="testList"></div></div></section>
+
+<section id="fees" class="hide">
+<div class="card"><h2>💰 Fee Structure (Class-wise Monthly Fee)</h2>
+<p>Har class ki monthly fee yahan likh dein. Student ki apni fee likhi ho to wahi lagegi, warna class wali fee khud lag jayegi.</p>
+<div class="row"><div><label>Class / Group</label><input id="fsClass" placeholder="Class 9"></div>
+<div><label>Monthly Fee (Rs)</label><input id="fsAmount" type="number" min="0" placeholder="e.g. 2000"></div></div>
+<button class="btn orange" onclick="addFeeStructure()">+ Add / Update Fee Structure</button> <span id="fsMsg"></span>
+<div id="feeStructList" style="margin-top:10px"></div></div>
+
+<div class="card"><h2>🧾 Monthly Fee — Submitted / Pending</h2>
+<div class="row"><div><label>Month</label><input type="month" id="feeMonth" onchange="renderFees()"></div>
+<div><label>Class / Group (blank = all)</label><input id="feeClass" placeholder="Class 9" oninput="renderFees()"></div>
+<div><label>Status</label><select id="feeStatus" onchange="renderFees()"><option value="">All Students</option><option value="paid">Fee Submitted</option><option value="pending">Fee Pending</option><option value="partial">Partially Paid</option></select></div></div>
+<div class="grid" id="feeStats"></div>
+<button class="btn light noprint" onclick="window.print()">🖨 Print Fee List</button>
+<div id="feeList" style="margin-top:8px"></div></div>
+</section>
 
 <section id="report" class="hide"><div class="card"><h2>Weekly Report</h2>
 <div class="row"><div><label>Week Starting (Monday)</label><input type="date" id="rDate" onchange="renderReport()"></div></div>
@@ -150,18 +173,57 @@ const KEY='shamiAcademyDB_v1';
 let db=JSON.parse(localStorage.getItem(KEY)||'{"students":[],"attendance":{},"tests":[]}');
 const ALL_SUBJECTS=['English','Urdu','Mathematics','Biology','Chemistry','Physics','Islamiyat','Tarjuma-tul-Quran','Pakistan Studies','Computer Science','General Science','Civics','Home Economics','Ikhlaqiyat','Economics','Education','Health & Physical Education','ICT'];
 if(!db.subjects)db.subjects=[...ALL_SUBJECTS];
+if(!db.feeStructure)db.feeStructure=[];
+if(!db.fees)db.fees={};
 const $=id=>document.getElementById(id), today=()=>new Date().toISOString().slice(0,10);
 function save(){localStorage.setItem(KEY,JSON.stringify(db));renderAll()}
 function esc(s){return String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
 document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('nav button').forEach(x=>x.classList.remove('on'));b.classList.add('on');
-['dash','students','att','register','tests','report','result','backup'].forEach(t=>$(t).classList.toggle('hide',t!==b.dataset.t));renderAll()});
+['dash','students','att','register','tests','fees','report','result','backup'].forEach(t=>$(t).classList.toggle('hide',t!==b.dataset.t));renderAll()});
 function addStudent(){let n=$('sName').value.trim();if(!n)return alert('Enter student name');
-db.students.push({id:Date.now(),name:n,cls:$('sClass').value.trim(),roll:$('sRoll').value.trim(),phone:$('sPhone').value.trim()});
-$('sName').value=$('sRoll').value=$('sPhone').value='';save()}
+db.students.push({id:Date.now(),name:n,cls:$('sClass').value.trim(),roll:$('sRoll').value.trim(),phone:$('sPhone').value.trim(),fee:+$('sFee').value||0});
+$('sName').value=$('sRoll').value=$('sPhone').value=$('sFee').value='';save()}
 function delStudent(id){if(confirm('Delete this student?')){db.students=db.students.filter(s=>s.id!=id);save()}}
 function renderStudents(){let q=($('sSearch').value||'').toLowerCase(),list=db.students.filter(s=>(s.name+' '+s.cls).toLowerCase().includes(q));
 $('sCount').textContent='('+db.students.length+')';
-$('sList').innerHTML=list.length?'<table><tr><th>Roll</th><th>Name</th><th>Class</th><th>Parent WhatsApp</th><th></th></tr>'+list.map(s=>`<tr><td>${esc(s.roll)}</td><td><b>${esc(s.name)}</b></td><td>${esc(s.cls)}</td><td>${esc(s.phone)}</td><td><button class="btn red" onclick="delStudent(${s.id})">Delete</button></td></tr>`).join('')+'</table>':'No students yet.'}
+$('sList').innerHTML=list.length?'<table><tr><th>Roll</th><th>Name</th><th>Class</th><th>Monthly Fee</th><th>This Month</th><th>Parent WhatsApp</th><th></th></tr>'+list.map(s=>{let f=feeInfo(s,today().slice(0,7));return `<tr><td>${esc(s.roll)}</td><td><b>${esc(s.name)}</b></td><td>${esc(s.cls)}</td><td>${f.due?'Rs '+f.due.toLocaleString():'—'}</td><td>${feeBadge(f)}</td><td>${esc(s.phone)}</td><td><button class="btn red" onclick="delStudent(${s.id})">Delete</button></td></tr>`}).join('')+'</table>':'No students yet.'}
+
+function studentFee(s){if(+s.fee>0)return +s.fee;let f=(db.feeStructure||[]).find(x=>String(x.cls).trim().toLowerCase()===String(s.cls||'').trim().toLowerCase());return f?+f.amount||0:0}
+function feeInfo(s,month){let due=studentFee(s),rec=((db.fees||{})[month]||{})[s.id]||{},paid=+rec.paid||0;
+let status=due>0&&paid>=due?'paid':paid>0?'partial':'pending';
+return {due,paid,pending:Math.max(due-paid,0),status,date:rec.date||''}}
+function feeBadge(f){return f.status=='paid'?'<span class="badge paid">✅ Submitted</span>':f.status=='partial'?`<span class="badge partial">Partial • Rs ${f.pending.toLocaleString()} pending</span>`:'<span class="badge pending">⏳ Pending</span>'}
+function addFeeStructure(){let cls=$('fsClass').value.trim(),amt=+$('fsAmount').value;
+if(!cls||!amt)return alert('Enter class and monthly fee');
+let old=db.feeStructure.find(x=>x.cls.toLowerCase()===cls.toLowerCase());
+if(old)old.amount=amt;else db.feeStructure.push({id:Date.now(),cls,amount:amt});
+$('fsClass').value=$('fsAmount').value='';save();$('fsMsg').textContent='✅ Fee structure saved'}
+function delFeeStructure(id){if(confirm('Delete this fee structure?')){db.feeStructure=db.feeStructure.filter(x=>x.id!=id);save()}}
+function renderFeeStructure(){$('feeStructList').innerHTML=db.feeStructure.length?'<table><tr><th>Class / Group</th><th>Monthly Fee</th><th>Students</th><th></th></tr>'+db.feeStructure.map(f=>`<tr><td><b>${esc(f.cls)}</b></td><td class="feeAmt">Rs ${(+f.amount).toLocaleString()}</td><td>${db.students.filter(s=>String(s.cls).trim().toLowerCase()===f.cls.toLowerCase()).length}</td><td><button class="btn red" onclick="delFeeStructure(${f.id})">Delete</button></td></tr>`).join('')+'</table>':'<p class="small">No fee structure yet. Add class-wise monthly fee above.</p>'}
+function feeReminderText(s,month,f){return `Assalam-o-Alaikum,\n${s.name} (${s.cls}) ki ${month} ki academy fee Rs ${f.pending.toLocaleString()} pending hai.\nBaraye meharbani jald jama karwa dein. JazakAllah.\n— ${db.academyName||'Shami Academy'}`}
+function renderFees(){renderFeeStructure();
+let month=$('feeMonth').value||today().slice(0,7),cls=($('feeClass').value||'').trim().toLowerCase(),st=$('feeStatus').value;
+let all=db.students.filter(s=>!cls||String(s.cls).toLowerCase()===cls);
+let infos=all.map(s=>({s,f:feeInfo(s,month)}));
+let totalDue=infos.reduce((a,x)=>a+x.f.due,0),collected=infos.reduce((a,x)=>a+Math.min(x.f.paid,x.f.due||x.f.paid),0),pending=infos.reduce((a,x)=>a+x.f.pending,0);
+let paidCount=infos.filter(x=>x.f.status=='paid').length,pendingCount=infos.filter(x=>x.f.status!='paid').length;
+$('feeStats').innerHTML=[['Total Fee','Rs '+totalDue.toLocaleString()],['Collected','Rs '+collected.toLocaleString()],['Pending','Rs '+pending.toLocaleString()],['Submitted',paidCount+' students'],['Pending Students',pendingCount]].map(x=>`<div class="card"><div class="stat" style="font-size:22px">${x[1]}</div>${x[0]}</div>`).join('');
+let list=infos.filter(x=>!st||x.f.status===st);
+$('feeList').innerHTML=list.length?list.map(({s,f})=>`<div class="feeRow">
+<div class="feeStudent"><b>${esc(s.name)}</b> <span class="small">${esc(s.cls)}${s.roll?' • Roll '+esc(s.roll):''}</span><br>${feeBadge(f)}${f.date?` <span class="small">${esc(f.date)}</span>`:''}</div>
+<div><label>Monthly Fee</label><div class="feeAmt">${f.due?'Rs '+f.due.toLocaleString():'Not set'}</div></div>
+<div><label>Submitted (Rs)</label><input type="number" min="0" id="feePaid_${s.id}" value="${f.paid||''}" placeholder="0"></div>
+<div><label>Pending</label><div class="feeAmt">Rs ${f.pending.toLocaleString()}</div></div>
+<div class="feeActions"><button class="btn" onclick="saveFee(${s.id})">Save</button>
+<button class="btn orange" onclick="markFeeSubmitted(${s.id})">✅ Submitted</button>
+${f.pending>0&&s.phone?`<a href="https://wa.me/${waNum(s.phone)}?text=${encodeURIComponent(feeReminderText(s,month,f))}" target="_blank"><button class="btn light">📲 Fee Reminder</button></a>`:''}</div>
+</div>`).join(''):'<p>Add students and fee structure first.</p>'}
+function saveFee(id){let month=$('feeMonth').value||today().slice(0,7),paid=+$('feePaid_'+id).value||0;
+db.fees[month]=db.fees[month]||{};db.fees[month][id]={paid,date:paid>0?today():''};save()}
+function markFeeSubmitted(id){let month=$('feeMonth').value||today().slice(0,7),s=db.students.find(x=>x.id==id);if(!s)return;
+let due=studentFee(s);if(!due)return alert('Pehle is student/class ki monthly fee set karein');
+db.fees[month]=db.fees[month]||{};db.fees[month][id]={paid:due,date:today()};save()}
+
 let attDraft={};
 function absentText(s,d){return `Assalam-o-Alaikum,\nAaj aap ka bacha ${s.name} (${s.cls}) academy se absent hai.\nDate: ${d}\nBaraye meharbani wajah bata dein. JazakAllah.\n— ${db.academyName||'Shami Academy'}`}
 function absentBtn(s,d){return `<a href="https://wa.me/${waNum(s.phone)}?text=${encodeURIComponent(absentText(s,d))}" target="_blank"><button class="btn orange">📲 WhatsApp Absent Message</button></a>`}
@@ -195,7 +257,8 @@ $('rList').innerHTML=db.students.length?db.students.map(s=>{let txt=reportText(s
 return `<div class="card"><h3>${esc(s.name)} (${esc(s.cls)})</h3><div class="msg">${esc(txt)}</div><br>
 <a href="https://wa.me/${waNum(s.phone)}?text=${encodeURIComponent(txt)}" target="_blank"><button class="btn orange">Send on WhatsApp</button></a></div>`}).join(''):'Add students first.'}
 function renderDash(){let d=today(),att=db.attendance[d]||{},p=Object.values(att).filter(x=>x=='P').length,a=Object.values(att).filter(x=>x=='A').length;
-$('stats').innerHTML=[['Students',db.students.length],['Present Today',p],['Absent Today',a],['Total Tests',db.tests.length]].map(x=>`<div class="card"><div class="stat">${x[1]}</div>${x[0]}</div>`).join('');
+let fm=today().slice(0,7),feeCol=db.students.reduce((x,s)=>{let f=feeInfo(s,fm);return x+Math.min(f.paid,f.due||f.paid)},0),feePen=db.students.reduce((x,s)=>x+feeInfo(s,fm).pending,0);
+$('stats').innerHTML=[['Students',db.students.length],['Present Today',p],['Absent Today',a],['Total Tests',db.tests.length],['Fee Collected (Month)','Rs '+feeCol.toLocaleString()],['Fee Pending (Month)','Rs '+feePen.toLocaleString()]].map(x=>`<div class="card"><div class="stat">${x[1]}</div>${x[0]}</div>`).join('');
 $('todayBox').innerHTML=db.students.length?db.students.map(s=>`<p><b>${esc(s.name)}</b> — ${att[s.id]=='P'?'✅ Present':att[s.id]=='A'?'❌ Absent '+absentBtn(s,d):att[s.id]=='L'?'🟠 Leave':'Not marked'}</p>`).join(''):'Add students to start.'}
 function renderSubjects(){let cur=$('tSubject').value;$('tSubject').innerHTML=db.subjects.map(x=>`<option ${x==cur?'selected':''}>${esc(x)}</option>`).join('')}
 function renderRegister(){let mv=$('regMonth').value||today().slice(0,7),[y,m]=mv.split('-').map(Number),days=new Date(y,m,0).getDate();
@@ -230,14 +293,14 @@ $('rcBox').innerHTML=`<div class="rcard"><div class="rcardHead">${db.logo?`<img 
 <tr><td colspan="2"><b>Grand Total</b></td><td><b>${tot}</b></td><td><b>${obt}</b></td><td><b>${pct}%</b></td><td><span class="grade">${grade(pct)}</span></td></tr></table>
 <p><b>Attendance:</b> Present ${p} • Absent ${a} • Leave ${l}</p>
 <p style="margin-top:36px">Teacher Signature: ________________ &nbsp;&nbsp; Principal Signature: ________________</p></div>`}
-function renderAll(){renderSubjects();renderResult();renderDash();renderStudents();renderTests();renderTestForm();if(!$('att').classList.contains('hide'))renderAtt();if(!$('report').classList.contains('hide'))renderReport();if(!$('register').classList.contains('hide'))renderRegister()}
+function renderAll(){renderFees();renderSubjects();renderResult();renderDash();renderStudents();renderTests();renderTestForm();if(!$('att').classList.contains('hide'))renderAtt();if(!$('report').classList.contains('hide'))renderReport();if(!$('register').classList.contains('hide'))renderRegister()}
 function sample(){if(db.students.length)return alert('Students already added');
-db.students=[{id:1,name:'Ali Ahmad',cls:'Class 9',roll:'1',phone:'03000000001'},{id:2,name:'Fatima Noor',cls:'Class 9',roll:'2',phone:'03000000002'},{id:3,name:'Usman Tariq',cls:'Class 10',roll:'3',phone:'03000000003'}];save()}
+db.students=[{id:1,name:'Ali Ahmad',cls:'Class 9',roll:'1',phone:'03000000001',fee:2000},{id:2,name:'Fatima Noor',cls:'Class 9',roll:'2',phone:'03000000002',fee:2000},{id:3,name:'Usman Tariq',cls:'Class 10',roll:'3',phone:'03000000003',fee:2500}];db.feeStructure=[{id:11,cls:'Class 9',amount:2000},{id:12,cls:'Class 10',amount:2500}];save()}
 function download(name,text,type){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;a.click()}
 function exportData(){download('shami-academy-backup.json',JSON.stringify(db,null,2),'application/json')}
-function exportCSV(){download('students.csv','Roll,Name,Class,Parent WhatsApp\n'+db.students.map(s=>[s.roll,s.name,s.cls,s.phone].join(',')).join('\n'),'text/csv')}
-function importData(e){let f=e.target.files[0];if(!f)return;f.text().then(t=>{db=JSON.parse(t);save();$('bMsg').textContent='✅ Backup restored'})}
-$('aDate').value=today();$('regMonth').value=today().slice(0,7);$('rcMonth').value=today().slice(0,7);$('tDate').value=today();
+function exportCSV(){download('students.csv','Roll,Name,Class,Monthly Fee,Fee Submitted This Month,Fee Pending,Parent WhatsApp\n'+db.students.map(s=>{let f=feeInfo(s,today().slice(0,7));return [s.roll,s.name,s.cls,f.due,f.paid,f.pending,s.phone].join(',')}).join('\n'),'text/csv')}
+function importData(e){let f=e.target.files[0];if(!f)return;f.text().then(t=>{db=JSON.parse(t);if(!db.feeStructure)db.feeStructure=[];if(!db.fees)db.fees={};if(!db.subjects)db.subjects=[...ALL_SUBJECTS];save();$('bMsg').textContent='✅ Backup restored'})}
+$('feeMonth').value=today().slice(0,7);$('aDate').value=today();$('regMonth').value=today().slice(0,7);$('rcMonth').value=today().slice(0,7);$('tDate').value=today();
 let mon=new Date();mon.setDate(mon.getDate()-((mon.getDay()+6)%7));$('rDate').value=mon.toISOString().slice(0,10);
 renderAll();
 </script></body></html>
