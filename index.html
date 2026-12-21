@@ -1,0 +1,119 @@
+<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Shami Academy Manager</title>
+<link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box}body{margin:0;font-family:Montserrat,Arial;background:#f4f1e8;color:#12332e}
+header{background:linear-gradient(135deg,#063f38,#0a6b5e);color:#fff;padding:18px}
+header h1{margin:0;font-size:24px}header p{margin:4px 0 0;opacity:.85;font-size:13px}
+nav{display:flex;gap:8px;flex-wrap:wrap;padding:12px;background:#fff;position:sticky;top:0;z-index:5;box-shadow:0 2px 10px #0002}
+nav button{border:0;padding:10px 14px;border-radius:999px;background:#e7e2d4;font-weight:700;cursor:pointer}
+nav button.on{background:#e85d2a;color:#fff}
+main{max-width:1050px;margin:auto;padding:16px}.card{background:#fff;border-radius:18px;padding:18px;margin:0 0 16px;box-shadow:0 4px 18px #0001}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(150px,1fr));gap:12px}.stat{font-size:30px;font-weight:800;color:#0a6b5e}
+input,select,textarea{width:100%;padding:11px;border:1px solid #ccc;border-radius:10px;margin:5px 0 10px;font-family:inherit}
+label{font-size:13px;font-weight:700}.row{display:grid;grid-template-columns:repeat(auto-fit,minmax(160px,1fr));gap:10px}
+.btn{border:0;background:#0a6b5e;color:#fff;padding:11px 16px;border-radius:10px;font-weight:800;cursor:pointer}.btn.orange{background:#e85d2a}.btn.light{background:#e7e2d4;color:#12332e}.btn.red{background:#c0392b}
+table{width:100%;border-collapse:collapse}th,td{padding:9px;border-bottom:1px solid #eee;text-align:left;font-size:14px}
+.pill{border:1px solid #bbb;background:#fff;border-radius:999px;padding:7px 12px;cursor:pointer;font-weight:800}.pill.P{background:#1e9e62;color:#fff}.pill.A{background:#d43a2f;color:#fff}.pill.L{background:#e8a13a;color:#fff}
+.hide{display:none}.msg{white-space:pre-wrap;background:#f7f7f2;padding:12px;border-radius:12px;font-size:14px}
+@media(max-width:600px){th,td{padding:7px 4px;font-size:13px}header h1{font-size:20px}}
+</style></head><body>
+<header><h1>🎓 Shami Academy Manager</h1><p>Students • Daily Attendance • Tests & Marks • Weekly WhatsApp Report</p></header>
+<nav>
+<button data-t="dash" class="on">Dashboard</button><button data-t="students">Students</button><button data-t="att">Attendance</button>
+<button data-t="tests">Tests</button><button data-t="report">Weekly Report</button><button data-t="backup">Backup</button>
+</nav>
+<main>
+<section id="dash"><div class="grid" id="stats"></div>
+<div class="card"><h2>Today</h2><div id="todayBox"></div></div>
+<div class="card"><h2>How it works</h2><p>1. Add students with parent WhatsApp number.<br>2. Mark attendance daily.<br>3. Enter test total and obtained marks.<br>4. Open Weekly Report and tap WhatsApp for each parent. The report is written automatically.</p>
+<button class="btn light" onclick="sample()">Load Sample Students</button></div></section>
+
+<section id="students" class="hide"><div class="card"><h2>Add Student</h2>
+<div class="row"><div><label>Student Name</label><input id="sName"></div><div><label>Class / Group</label><input id="sClass" placeholder="Class 9"></div>
+<div><label>Roll No</label><input id="sRoll"></div><div><label>Parent WhatsApp (03xxxxxxxxx)</label><input id="sPhone" inputmode="tel"></div></div>
+<button class="btn orange" onclick="addStudent()">+ Add Student</button></div>
+<div class="card"><h2>Students <span id="sCount"></span></h2><input id="sSearch" placeholder="Search name or class..." oninput="renderStudents()"><div id="sList"></div></div></section>
+
+<section id="att" class="hide"><div class="card"><h2>Daily Attendance</h2>
+<label>Date</label><input type="date" id="aDate" onchange="renderAtt()">
+<button class="btn light" onclick="markAll('P')">Mark All Present</button>
+<div id="aList"></div><br><button class="btn orange" onclick="saveAtt()">Save Attendance</button> <span id="aMsg"></span></div></section>
+
+<section id="tests" class="hide"><div class="card"><h2>New Test</h2>
+<div class="row"><div><label>Subject</label><input id="tSubject" placeholder="Biology"></div><div><label>Class / Group (blank = all)</label><input id="tClass"></div>
+<div><label>Date</label><input type="date" id="tDate"></div><div><label>Total Marks</label><input type="number" id="tTotal" value="50"></div></div>
+<div id="tList"></div><br><button class="btn orange" onclick="saveTest()">Save Test Marks</button> <span id="tMsg"></span></div>
+<div class="card"><h2>Saved Tests</h2><div id="testList"></div></div></section>
+
+<section id="report" class="hide"><div class="card"><h2>Weekly Report</h2>
+<div class="row"><div><label>Week Starting (Monday)</label><input type="date" id="rDate" onchange="renderReport()"></div></div>
+<p>Report is prepared automatically from attendance and tests of this week. Tap WhatsApp to send to the parent.</p>
+<div id="rList"></div></div></section>
+
+<section id="backup" class="hide"><div class="card"><h2>Database Backup</h2>
+<p>All data is saved in this browser database. Download a backup file regularly, and restore it on any phone or computer.</p>
+<button class="btn" onclick="exportData()">⬇ Download Backup</button>
+<button class="btn light" onclick="exportCSV()">⬇ Students CSV</button><br><br>
+<label>Restore Backup</label><input type="file" id="imp" accept=".json" onchange="importData(event)">
+<p id="bMsg"></p></div></section>
+</main>
+<script>
+const KEY='shamiAcademyDB_v1';
+let db=JSON.parse(localStorage.getItem(KEY)||'{"students":[],"attendance":{},"tests":[]}');
+const $=id=>document.getElementById(id), today=()=>new Date().toISOString().slice(0,10);
+function save(){localStorage.setItem(KEY,JSON.stringify(db));renderAll()}
+function esc(s){return String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;'}[c]))}
+document.querySelectorAll('nav button').forEach(b=>b.onclick=()=>{document.querySelectorAll('nav button').forEach(x=>x.classList.remove('on'));b.classList.add('on');
+['dash','students','att','tests','report','backup'].forEach(t=>$(t).classList.toggle('hide',t!==b.dataset.t));renderAll()});
+function addStudent(){let n=$('sName').value.trim();if(!n)return alert('Enter student name');
+db.students.push({id:Date.now(),name:n,cls:$('sClass').value.trim(),roll:$('sRoll').value.trim(),phone:$('sPhone').value.trim()});
+$('sName').value=$('sRoll').value=$('sPhone').value='';save()}
+function delStudent(id){if(confirm('Delete this student?')){db.students=db.students.filter(s=>s.id!=id);save()}}
+function renderStudents(){let q=($('sSearch').value||'').toLowerCase(),list=db.students.filter(s=>(s.name+' '+s.cls).toLowerCase().includes(q));
+$('sCount').textContent='('+db.students.length+')';
+$('sList').innerHTML=list.length?'<table><tr><th>Roll</th><th>Name</th><th>Class</th><th>Parent WhatsApp</th><th></th></tr>'+list.map(s=>`<tr><td>${esc(s.roll)}</td><td><b>${esc(s.name)}</b></td><td>${esc(s.cls)}</td><td>${esc(s.phone)}</td><td><button class="btn red" onclick="delStudent(${s.id})">Delete</button></td></tr>`).join('')+'</table>':'No students yet.'}
+let attDraft={};
+function renderAtt(){let d=$('aDate').value||today();attDraft={...(db.attendance[d]||{})};
+$('aList').innerHTML=db.students.length?'<table><tr><th>Student</th><th>Class</th><th>Present / Absent / Leave</th></tr>'+db.students.map(s=>`<tr><td><b>${esc(s.name)}</b></td><td>${esc(s.cls)}</td><td>${['P','A','L'].map(x=>`<button class="pill ${attDraft[s.id]==x?x:''}" onclick="attDraft[${s.id}]='${x}';renderAttKeep()">${x=='P'?'Present':x=='A'?'Absent':'Leave'}</button>`).join(' ')}</td></tr>`).join('')+'</table>':'Add students first.'}
+function renderAttKeep(){let keep={...attDraft};renderAtt();attDraft=keep;
+document.querySelectorAll('#aList .pill').forEach(p=>{});renderAtt2()}
+function renderAtt2(){let d=$('aDate').value;$('aList').innerHTML='<table><tr><th>Student</th><th>Class</th><th>Present / Absent / Leave</th></tr>'+db.students.map(s=>`<tr><td><b>${esc(s.name)}</b></td><td>${esc(s.cls)}</td><td>${['P','A','L'].map(x=>`<button class="pill ${attDraft[s.id]==x?x:''}" onclick="attDraft[${s.id}]='${x}';renderAtt2()">${x=='P'?'Present':x=='A'?'Absent':'Leave'}</button>`).join(' ')}</td></tr>`).join('')+'</table>'}
+function markAll(x){db.students.forEach(s=>attDraft[s.id]=x);renderAtt2()}
+function saveAtt(){db.attendance[$('aDate').value]={...attDraft};save();$('aMsg').textContent='✅ Saved'}
+function renderTestForm(){let cls=$('tClass').value.trim().toLowerCase(),list=db.students.filter(s=>!cls||s.cls.toLowerCase()==cls);
+$('tList').innerHTML=list.length?'<table><tr><th>Student</th><th>Obtained Marks</th></tr>'+list.map(s=>`<tr><td><b>${esc(s.name)}</b> (${esc(s.cls)})</td><td><input type="number" min="0" id="m_${s.id}" placeholder="Obtained"></td></tr>`).join('')+'</table>':'Add students first.'}
+$('tClass').oninput=renderTestForm;
+function saveTest(){let sub=$('tSubject').value.trim(),tot=+$('tTotal').value;if(!sub||!tot)return alert('Enter subject and total marks');
+let marks={};db.students.forEach(s=>{let el=$('m_'+s.id);if(el&&el.value!=='')marks[s.id]=+el.value});
+db.tests.push({id:Date.now(),subject:sub,cls:$('tClass').value.trim(),date:$('tDate').value||today(),total:tot,marks});save();$('tMsg').textContent='✅ Saved'}
+function renderTests(){$('testList').innerHTML=db.tests.length?db.tests.slice().reverse().map(t=>`<p><b>${esc(t.subject)}</b> • ${esc(t.date)} • Total ${t.total} • ${Object.keys(t.marks).length} students <button class="btn red" onclick="db.tests=db.tests.filter(x=>x.id!=${t.id});save()">Delete</button></p>`).join(''):'No tests yet.'}
+function weekDates(start){let d=new Date(start),out=[];for(let i=0;i<7;i++){let x=new Date(d);x.setDate(d.getDate()+i);out.push(x.toISOString().slice(0,10))}return out}
+function reportText(s,start){let days=weekDates(start),p=0,a=0,l=0;
+days.forEach(d=>{let v=(db.attendance[d]||{})[s.id];if(v=='P')p++;if(v=='A')a++;if(v=='L')l++});
+let marked=p+a+l,pct=marked?Math.round(p/marked*100):0;
+let tests=db.tests.filter(t=>days.includes(t.date)&&t.marks[s.id]!==undefined);
+let avg=tests.length?Math.round(tests.reduce((x,t)=>x+t.marks[s.id]/t.total*100,0)/tests.length):null;
+let txt=`Assalam-o-Alaikum,\nWeekly Report — Shami Academy\nStudent: ${s.name} (${s.cls})\nWeek: ${days[0]} to ${days[6]}\n\nAttendance: Present ${p}, Absent ${a}, Leave ${l} (${pct}%)\n`;
+txt+=tests.length?'\nTests:\n'+tests.map(t=>`• ${t.subject}: ${t.marks[s.id]} / ${t.total}`).join('\n')+`\nAverage: ${avg}%\n`:'\nTests: No test this week.\n';
+txt+=`\nPlease keep encouraging ${s.name}. JazakAllah.\n— Shami Academy`;
+return txt}
+function waNum(p){p=String(p).replace(/\D/g,'');if(p.startsWith('0'))p='92'+p.slice(1);return p}
+function renderReport(){let start=$('rDate').value||today();
+$('rList').innerHTML=db.students.length?db.students.map(s=>{let txt=reportText(s,start);
+return `<div class="card"><h3>${esc(s.name)} (${esc(s.cls)})</h3><div class="msg">${esc(txt)}</div><br>
+<a href="https://wa.me/${waNum(s.phone)}?text=${encodeURIComponent(txt)}" target="_blank"><button class="btn orange">Send on WhatsApp</button></a></div>`}).join(''):'Add students first.'}
+function renderDash(){let d=today(),att=db.attendance[d]||{},p=Object.values(att).filter(x=>x=='P').length,a=Object.values(att).filter(x=>x=='A').length;
+$('stats').innerHTML=[['Students',db.students.length],['Present Today',p],['Absent Today',a],['Total Tests',db.tests.length]].map(x=>`<div class="card"><div class="stat">${x[1]}</div>${x[0]}</div>`).join('');
+$('todayBox').innerHTML=db.students.length?db.students.map(s=>`<p><b>${esc(s.name)}</b> — ${att[s.id]=='P'?'✅ Present':att[s.id]=='A'?'❌ Absent':att[s.id]=='L'?'🟠 Leave':'Not marked'}</p>`).join(''):'Add students to start.'}
+function renderAll(){renderDash();renderStudents();renderTests();renderTestForm();if(!$('att').classList.contains('hide'))renderAtt();if(!$('report').classList.contains('hide'))renderReport()}
+function sample(){if(db.students.length)return alert('Students already added');
+db.students=[{id:1,name:'Ali Ahmad',cls:'Class 9',roll:'1',phone:'03000000001'},{id:2,name:'Fatima Noor',cls:'Class 9',roll:'2',phone:'03000000002'},{id:3,name:'Usman Tariq',cls:'Class 10',roll:'3',phone:'03000000003'}];save()}
+function download(name,text,type){let a=document.createElement('a');a.href=URL.createObjectURL(new Blob([text],{type}));a.download=name;a.click()}
+function exportData(){download('shami-academy-backup.json',JSON.stringify(db,null,2),'application/json')}
+function exportCSV(){download('students.csv','Roll,Name,Class,Parent WhatsApp\n'+db.students.map(s=>[s.roll,s.name,s.cls,s.phone].join(',')).join('\n'),'text/csv')}
+function importData(e){let f=e.target.files[0];if(!f)return;f.text().then(t=>{db=JSON.parse(t);save();$('bMsg').textContent='✅ Backup restored'})}
+$('aDate').value=today();$('tDate').value=today();
+let mon=new Date();mon.setDate(mon.getDate()-((mon.getDay()+6)%7));$('rDate').value=mon.toISOString().slice(0,10);
+renderAll();
+</script></body></html>
