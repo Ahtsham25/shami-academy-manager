@@ -473,11 +473,13 @@ let mon=new Date();mon.setDate(mon.getDate()-((mon.getDay()+6)%7));$('rDate').va
    it is never stored in this public page/repo and never sent to a server) ===== */
 function mergeStudentList(list){
   let key=x=>[x.name,x.father||'',x.cls,x.roll].map(v=>String(v||'').trim().toLowerCase()).join('|');
-  let seen=new Set(db.students.map(key)),ids=new Set(db.students.map(x=>x.id)),added=0,skipped=0;
-  list.forEach(x=>{if(!x||!x.name)return;let k=key(x);if(seen.has(k)){skipped++;return}seen.add(k);
+  let byKey=new Map(db.students.map(x=>[key(x),x])),ids=new Set(db.students.map(x=>x.id)),added=0,skipped=0,updated=0;
+  list.forEach(x=>{if(!x||!x.name)return;let k=key(x),ex=byKey.get(k);
+    if(ex){skipped++;if(+x.fee>0&&+ex.fee!==+x.fee){ex.fee=+x.fee;updated++}return}
     let id=x.id;if(!id||ids.has(id))id=Date.now()+added;ids.add(id);
-    db.students.push({id,name:String(x.name).trim(),father:String(x.father||'').trim(),cls:String(x.cls||'').trim(),roll:String(x.roll??'').trim(),phone:String(x.phone||'').trim(),fee:+x.fee||0});added++});
-  return {added,skipped};
+    let st={id,name:String(x.name).trim(),father:String(x.father||'').trim(),cls:String(x.cls||'').trim(),roll:String(x.roll??'').trim(),phone:String(x.phone||'').trim(),fee:+x.fee||0};
+    db.students.push(st);byKey.set(k,st);added++});
+  return {added,skipped,updated};
 }
 async function applyPrivateSeed(){
   let m=location.hash.match(/^#seed=(g?)([A-Za-z0-9_-]+)$/);if(!m)return;
@@ -488,16 +490,23 @@ async function applyPrivateSeed(){
     let data=JSON.parse(new TextDecoder().decode(bytes));
     let rows=Array.isArray(data)?data:(data.s||[]);
     let list=rows.map((r,i)=>Array.isArray(r)
-      ?{id:2026122101+i,name:r[0],father:r[1],cls:r[2],roll:r[3],phone:'',fee:0}:r);
+      ?{id:2026122101+i,name:r[0],father:r[1],cls:r[2],roll:r[3],phone:'',fee:+r[4]||0}:r);
     if(!list.length)throw new Error('empty');
     /* drop the built-in sample students if they were loaded earlier */
     let samplePhones=['03000000001','03000000002','03000000003'];
     db.students=db.students.filter(x=>!(x.id<=3&&samplePhones.includes(String(x.phone||''))));
     let r=mergeStudentList(list);
+    /* class-wise fee structure carried in the private link (data.f = [[cls,amount],...]) */
+    if(!Array.isArray(db.feeStructure))db.feeStructure=[];
+    (Array.isArray(data.f)?data.f:[]).forEach(function(fr){
+      if(!Array.isArray(fr)||!fr[0]||!(+fr[1]>0))return;
+      let ex=db.feeStructure.find(x=>String(x.cls).trim().toLowerCase()===String(fr[0]).trim().toLowerCase());
+      if(ex)ex.amount=+fr[1];else db.feeStructure.push({id:Date.now()+db.feeStructure.length,cls:String(fr[0]).trim(),amount:+fr[1]});
+    });
     localStorage.setItem(KEY,JSON.stringify(db));
     history.replaceState(null,'',location.pathname+location.search);
     let el=$('seedMsg');
-    if(el)el.innerHTML='<div class="backupNote backupOk"><b>✅ Students add ho gaye!</b> Register ke '+r.added+' students class-wise app mein shamil kar diye gaye hain'+(r.skipped?' ('+r.skipped+' pehle se thay)':'')+'. Kul students: '+db.students.length+'. Ab <b>Students</b> wale hisse mein class-wise dekh sakte hain.</div>';
+    if(el)el.innerHTML='<div class="backupNote backupOk"><b>✅ Students / Fees update ho gaye!</b> '+r.added+' naye students add hue'+(r.updated?', '+r.updated+' students ki fee set/update ho gayi':'')+(r.skipped?' ('+r.skipped+' pehle se thay, duplicate nahi banaye)':'')+'. Kul students: '+db.students.length+'. Ab <b>Fees</b> wale hisse mein class-wise fee dekh sakte hain.</div>';
   }catch(e){
     history.replaceState(null,'',location.pathname+location.search);
     let el=$('seedMsg');
